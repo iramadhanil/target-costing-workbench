@@ -1,6 +1,6 @@
 # Target-Costing Workbench — Should-Cost, Attainment & Negotiation Pack
 
-**Author:** Ichwan Ramadhanil · Cost Planning Engineer, Hino Motors, Tokyo
+**Author:** Ichwan Ramadhanil · Applied AI Engineer (manufacturing), Tokyo
 **Stack:** Python (model) · Excel with live formulas (tracker) · CSV outputs
 **Companion repo:** [cost-to-serve-analytics](https://github.com/iramadhanil/cost-to-serve-analytics) — the same cost discipline applied to e-commerce logistics (incl. supplier freight benchmarking, analysis 07).
 
