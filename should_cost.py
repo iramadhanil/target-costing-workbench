@@ -96,7 +96,7 @@ def main():
             w.writerow([i, r["part_no"], r["part_name"], r["supplier"], r["gap_ext"],
                         r["annual_gap"], round(100*cum/addressable,1), lever])
 
-    with open("results/summary.md", "w") as f:
+    with open("results/summary.md", "w", encoding="utf-8") as f:
         f.write(f"""# Target-cost attainment summary (synthetic BOM, {len(rows)} parts)
 
 | Metric | Value |

@@ -1,52 +1,60 @@
-# Target-Costing Workbench — Should-Cost, Attainment & Negotiation Pack
+# Target Costing Workbench
 
-**Author:** Ichwan Ramadhanil · Applied AI Engineer (manufacturing), Tokyo
-**Stack:** Python (model) · Excel with live formulas (tracker) · CSV outputs
-**Companion repo:** [cost-to-serve-analytics](https://github.com/iramadhanil/cost-to-serve-analytics) — the same cost discipline applied to e-commerce logistics (incl. supplier freight benchmarking, analysis 07).
+[![tests](https://github.com/iramadhanil/target-costing-workbench/actions/workflows/tests.yml/badge.svg)](https://github.com/iramadhanil/target-costing-workbench/actions/workflows/tests.yml)
 
-## What this is
-A working demonstration of the **target-costing workflow used in automotive purchasing**, on an
-illustrative 26-part BOM for an electric coolant pump assembly (BLDC motor + controller + housing):
+What should a part cost, how far is that from what we pay, and where do we start? A small target-costing model for a 26-part electric coolant pump, written in Python and mirrored in an Excel workbook with live formulas.
 
-1. **Should-cost every part** — two methods, matching how purchasing actually works:
-   - *Drawing parts* (castings, moldings, windings, stampings): bottom-up **weight x material market rate + process cost + overhead + supplier margin**
-   - *Catalog parts* (semiconductors, passives): **distributor market-price benchmark** — weight-based costing is meaningless for silicon
-2. **Set the target** — current assembly cost x (1 − 8%), the classic next-generation cost-reduction assumption
-3. **Quantify the gap** per part, per commodity, per supplier → **attainment** vs target
-4. **Build the negotiation pack** — Pareto-ranked gaps with a recommended lever per part
-   (should-cost re-quote / market re-quote / VA-VE workshop / volume bundling)
+**The data is synthetic.** Part names, suppliers, weights and prices are invented by [`generate_bom.py`](generate_bom.py) with a fixed seed, because real part-level cost data is confidential. The method is the point, not the numbers.
 
-## Headline results (computed — run it yourself)
+## Result for the sample product
 
-| Metric | Value |
+| Per unit | JPY |
 |---|---|
-| Current assembly cost | ¥5,727 |
-| Bottom-up should-cost | ¥5,085 (−11.2%) |
-| Target cost (−8%) | ¥5,269 |
-| **Target attainment if should-cost achieved** | **140% — target fully covered, with buffer** |
-| Annual value @ 120k units/yr | **¥77.0M** |
-| Largest commodity gap | Electromech: ¥297/unit (13.1% of commodity spend) |
-| #1 negotiation target | Stator core: ¥177/unit gap → ¥21.3M/yr — should-cost re-quote |
+| Current cost | 5,727 |
+| Target cost (8% below current) | 5,269 |
+| Should-cost from the model | 5,085 |
+
+Reaching the should-cost would cover 140% of the reduction the target asks for. At 120,000 units a year the gap is worth ¥77.0M. The largest single item is the stator core, at ¥178 a unit.
+
+## How it works
+
+1. **Estimate each part.**
+   - *Drawing parts* (castings, mouldings, windings, stampings): material by weight, plus process cost, overhead and supplier margin.
+   - *Catalogue parts* (chips, passives, connectors): distributor market price plus handling. Weight says nothing about the price of silicon.
+2. **Set the target** as a percentage below today's cost.
+3. **Measure the gap** by part and commodity.
+4. **Rank the gaps** and suggest a first step for each: a new quote based on the should-cost, a market quote, a design workshop (VA/VE) or bundled volume.
+
+## Two versions that check each other
+
+The same logic exists as Python and as Excel formulas, so an engineer can change a material rate in the workbook and see the target move, and a mistake in one version shows up against the other. The tests recalculate the workbook in LibreOffice and compare it with Python: every part's gap agrees within ¥0.10, and the unit totals agree to the yen. The yearly value differs by about ¥24,000 in ¥77M because Python rounds each part first.
 
 ## Files
-| File | What it does |
+
+| File | Purpose |
 |---|---|
-| `data/bom.csv` | 26-part BOM (part, commodity, supplier, material, weight, current price, market ref) |
-| `generate_bom.py` | Reproducibly generates the BOM (fixed seed) |
-| `should_cost.py` | The model: should-cost → target → gap → negotiation pack. Run: `python should_cost.py` |
-| `results/` | Computed outputs: per-part should-cost, commodity waterfall, negotiation pack, summary |
-| `build_tracker.py` | Generates the Excel tracker programmatically (openpyxl) — formulas, not pasted values |
-| `target_cost_tracker.xlsx` | **Live-formula Excel twin** — edit blue cells (material rates, overhead, target %) and attainment recalculates. Verified: Excel results match the Python model to the yen. |
+| `should_cost.py` | The model. Writes everything in `results/` |
+| `build_tracker.py` | Builds the Excel workbook with formulas, not pasted values |
+| `target_cost_tracker.xlsx` | The workbook. Blue cells are inputs |
+| `generate_bom.py`, `data/bom.csv` | The synthetic parts list and its generator |
+| `results/` | Should-cost by part, gap by commodity, ranked gaps, summary |
 
-## Honesty note (read this)
-The **method is real** — it is the daily discipline of automotive cost planning
-(target costing, genchi genbutsu on cost breakdowns, supplier should-cost).
-The **data is synthetic** (fixed-seed generator, order-of-magnitude realistic rates) because real
-part-level cost data from my work is confidential. Every number in this repo is reproducible
-from the committed code.
+## Run it
 
-## Why this matters for a purchasing role
-Buyers negotiate from cost breakdowns. This workbench produces exactly what a buyer needs at
-the table: the should-cost, the gap, the size of the prize per supplier, and which lever to
-pull — before the first RFQ round. At Hino I build these analyses for truck platforms; this
-repo shows the same mechanics end-to-end on shareable data.
+Needs Python 3.10+. The model uses the standard library only; the workbook needs `openpyxl`.
+
+```bash
+pip install -r requirements.txt
+python generate_bom.py
+python should_cost.py
+python build_tracker.py
+pytest          # the Excel comparison is skipped if LibreOffice is not installed
+```
+
+## Limits
+
+- Process cost is a rate per gram plus a fixed amount per commodity. A real model would use machine rates and cycle times.
+- The rates are rough orders of magnitude, not market quotes.
+- The suggested first step comes from simple rules, not from supplier knowledge.
+
+MIT licence. By [Ichwan Ramadhanil](https://www.linkedin.com/in/iramadhanil), applied AI engineer in manufacturing, Tokyo.
