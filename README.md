@@ -27,7 +27,7 @@ Reaching the should-cost would cover 140% of the reduction the target asks for. 
 
 ## Two versions that check each other
 
-The same logic exists as Python and as Excel formulas, so an engineer can change a material rate in the workbook and see the target move, and a mistake in one version shows up against the other. The tests recalculate the workbook in LibreOffice and compare it with Python: every part's gap agrees within ¥0.10, and the unit totals agree to the yen. The yearly value differs by about ¥24,000 in ¥77M because Python rounds each part first.
+The same calculation exists as Python code and as Excel formulas. Both start from the rates in `should_cost.py`, so an engineer can change a material rate in the workbook and see the target move, and a mistake in one version shows up against the other. The tests recalculate the workbook in LibreOffice and compare it with Python: every part's gap agrees within ¥0.10, and the unit totals agree to the yen. The yearly value differs by about ¥24,000 in ¥77M because Python rounds each part first.
 
 ## Files
 

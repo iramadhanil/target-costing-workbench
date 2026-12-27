@@ -1,4 +1,5 @@
 """The committed results must be reproducible, and Excel must agree with Python."""
+
 import csv
 import shutil
 import subprocess
@@ -21,10 +22,16 @@ def rebuilt(tmp_path_factory):
     return folder
 
 
-@pytest.mark.parametrize("name", [
-    "data/bom.csv", "results/should_cost_by_part.csv", "results/commodity_waterfall.csv",
-    "results/negotiation_pack.csv", "results/summary.md",
-])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "data/bom.csv",
+        "results/should_cost_by_part.csv",
+        "results/commodity_waterfall.csv",
+        "results/negotiation_pack.csv",
+        "results/summary.md",
+    ],
+)
 def test_committed_files_are_reproducible(rebuilt, name):
     assert (rebuilt / name).read_text(encoding="utf-8") == (ROOT / name).read_text(encoding="utf-8")
 
@@ -34,8 +41,19 @@ def test_excel_agrees_with_python(rebuilt):
     from openpyxl import load_workbook
 
     out = rebuilt / "calculated"
-    subprocess.run([SOFFICE, "--headless", "--convert-to", "xlsx", "--outdir", str(out),
-                    str(rebuilt / "target_cost_tracker.xlsx")], check=True, timeout=120)
+    subprocess.run(
+        [
+            SOFFICE,
+            "--headless",
+            "--convert-to",
+            "xlsx",
+            "--outdir",
+            str(out),
+            str(rebuilt / "target_cost_tracker.xlsx"),
+        ],
+        check=True,
+        timeout=120,
+    )
     book = load_workbook(out / "target_cost_tracker.xlsx", data_only=True)
 
     header, *rows = book["BOM"].iter_rows(values_only=True)
