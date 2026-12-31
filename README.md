@@ -57,4 +57,4 @@ pytest          # the Excel comparison is skipped if LibreOffice is not installe
 - The rates are rough orders of magnitude, not market quotes.
 - The suggested first step comes from simple rules, not from supplier knowledge.
 
-MIT licence. By [Ichwan Ramadhanil](https://www.linkedin.com/in/iramadhanil), applied AI engineer in manufacturing, Tokyo.
+MIT licence. By [Ichwan Ramadhanil](https://www.linkedin.com/in/iramadhanil), Forward Deployed Engineer in manufacturing, Tokyo.
